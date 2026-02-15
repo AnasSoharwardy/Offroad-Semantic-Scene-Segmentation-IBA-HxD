@@ -20,10 +20,12 @@ We achieved a **Test IoU of 0.6679** by overcoming the "Sim-to-Sim" domain gap u
 
 ## 📂 Repository Structure
 ```text
-├── Offroad_Segmentation_Solution.ipynb  # Complete Colab Notebook (Training + Inference)
-├── best_model_deeplab.pth               # Trained Model Weights (DeepLabV3+ | EfficientNet-B3)
+
+├── NameError - IBA Hackathon.rar        # ZIP file
+    ├── Colab Notebook.ipynb                 # Complete Colab Notebook (Training + Inference)
+    ├── best_model_deeplab.pth               # Trained Model Weights (DeepLabV3+ | EfficientNet-B3)
+    ├── /visualizations                      # Directory containing prediction comparison images
 ├── Hackathon_Report.pdf                 # Detailed methodology, challenges, and failure analysis
-├── /visualizations                      # Directory containing prediction comparison images
 └── README.md                            # Project Documentation
 ```
 
@@ -42,7 +44,7 @@ The code expects the Duality AI dataset to be extracted into a working directory
 
 ### **2. Training (Reproduction)**
 To retrain the model from scratch:
-1. Open `Offroad_Segmentation_Solution.ipynb`.
+1. Open `Colab Notebook.ipynb`.
 2. Execute cell 3.
    * **Note:** We use `batch_size=8` and `drop_last=True` to prevent Batch Normalization errors on the final batch.
    * **Output:** The script will save `best_model_deeplab.pth` when a new best validation loss is achieved.
@@ -62,9 +64,8 @@ We utilized **DeepLabV3+** with an **EfficientNet-B3** backbone. This architectu
 
 ### **Addressing Class Imbalance**
 The dataset was heavily skewed towards background classes. We implemented a combined loss function:
-```python
-Loss = FocalLoss(gamma=2.0) + DiceLoss()
-```
+
+**Loss = FocalLoss(gamma=2.0) + DiceLoss()**
 
 Focal Loss: Forces the model to focus on "hard" examples (rare classes like Logs/Flowers).
 
