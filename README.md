@@ -1,8 +1,7 @@
 # Offroad Semantic Scene Segmentation
 
 ### **Team:** NameError
-**Challenge:** Duality AI Offroad Autonomy Challenge 2026
-**Tagline:** Robust Terrain Understanding via DeepLabV3+ and Synthetic Domain Adaptation
+**Challenge:** Duality AI’s Offroad Semantic Scene Segmentation
 
 ---
 
@@ -17,3 +16,72 @@ We achieved a **Test IoU of 0.6679** by overcoming the "Sim-to-Sim" domain gap u
 | **Final Test IoU** | **0.6679** | Unseen Test Set (Duality AI Evaluation) |
 | **Validation IoU** | **0.5890** | Local Validation Set |
 | **Input Resolution** | 512 x 512 | Up-sampled for small object detection |
+---
+
+## 📂 Repository Structure
+```text
+├── Offroad_Segmentation_Solution.ipynb  # Complete Colab Notebook (Training + Inference)
+├── best_model_deeplab.pth               # Trained Model Weights (DeepLabV3+ | EfficientNet-B3)
+├── Hackathon_Report.pdf                 # Detailed methodology, challenges, and failure analysis
+├── /visualizations                      # Directory containing prediction comparison images
+└── README.md                            # Project Documentation
+```
+
+## 🛠️ Environment Setup
+This project is designed to run in **Google Colab** (T4 GPU recommended) or a local Python environment with CUDA support.
+
+### **Dependencies**
+Run the following command to install the required libraries:
+```bash
+pip install segmentation-models-pytorch albumentations tqdm matplotlib opencv-python
+```
+## 🚀 How to Run the Code
+
+### **1. Dataset Preparation**
+The code expects the Duality AI dataset to be extracted into a working directory `dataset_work`. Update the paths in the notebook to point to your data location:
+
+### **2. Training (Reproduction)**
+To retrain the model from scratch:
+1. Open `Offroad_Segmentation_Solution.ipynb`.
+2. Execute cell 3.
+   * **Note:** We use `batch_size=8` and `drop_last=True` to prevent Batch Normalization errors on the final batch.
+   * **Output:** The script will save `best_model_deeplab.pth` when a new best validation loss is achieved.
+
+### **3. Inference (Testing)**
+To generate predictions using our pre-trained weights:
+1. Ensure `best_model_deeplab.pth` is in the same directory as the notebook.
+2. Run Cell 4 and Cell 5 to get Validation mean IoU & Test IoU
+   * **Output:** The script will print the Mean IoU score and save side-by-side comparison images (Input vs. Ground Truth vs. Prediction) to the `test_predictions_deeplab` folder.
+
+---
+
+## 🧠 Methodology Highlights
+
+### **Architecture: DeepLabV3+**
+We utilized **DeepLabV3+** with an **EfficientNet-B3** backbone. This architecture uses Atrous Spatial Pyramid Pooling (ASPP) to capture objects at multiple scales, which is critical for detecting both large "Sky" regions and tiny "Flowers" or "Rocks" in the distance.
+
+### **Addressing Class Imbalance**
+The dataset was heavily skewed towards background classes. We implemented a combined loss function:
+```python
+Loss = FocalLoss(gamma=2.0) + DiceLoss()
+```
+
+Focal Loss: Forces the model to focus on "hard" examples (rare classes like Logs/Flowers).
+
+Dice Loss: Directly optimizes the Intersection-over-Union metric.
+
+### **Domain Adaptation**
+
+To prevent overfitting to synthetic textures, we applied aggressive Albumentations:
+
+Resolution: 512x512 (Upgraded from 256x256)
+
+Augmentations: Horizontal Flip, Random Brightness/Contrast, and Gaussian Blur.
+
+## 👥 Team Members
+
+**M Sheharyar**
+
+**Bilal Asif**
+
+**Anas Soharwardy**
